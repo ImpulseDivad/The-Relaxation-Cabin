@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#17251f">
+    <title>Your cabin moment</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <header class="site-header">
+      <span class="logo-mark" aria-hidden="true">
+        <svg width="25" height="25" viewBox="0 0 25 25" fill="none">
+          <path d="M4.5 19.5V12a8 8 0 0 1 16 0v7.5M4.5 19.5h16M8 19.5v-6a4.5 4.5 0 0 1 9 0v6M12.5 5.5v3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          <path d="M10.5 11.5c1.2-1.6 2.8-1.6 4 0" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="brand">The Relaxation Cabin</span>
+    </header>
+
+    <main>
+      <section class="card" aria-live="polite" aria-atomic="true">
+        <div id="app"></div>
+      </section>
+    </main>
+
+    <script>
+      const app = document.querySelector("#app");
+      const answers = {
+        mood: null,
+        anxious: null,
+        happiness: null,
+        energy: null,
+        fullExperience: null,
+        deactivated: []
+      };
+      const history = [];
+      let screen = "mood";
+
+      const moodChoices = [
+        { value: "stressed", label: "Stressed / anxious", icon: "〰" },
+        { value: "sad", label: "Sad", icon: "☁" },
+        { value: "tired", label: "Tired", icon: "☾" },
+        { value: "distracted", label: "Distracted", icon: "✳" },
+        { value: "unknown", label: "I don't know", icon: "⋯" }
+      ];
+
+      const screens = {
+        mood: {
+          step: 1,
+          title: "What describes your mood the best?",
+          description: "Choose the feeling that comes closest. There are no wrong answers."
+        },
+        anxious: {
+          step: 2,
+          title: "Are you feeling anxious about what's coming up?",
+          description: "This helps us shape a moment that feels right for you."
+        },
+        happiness: {
+          step: 2,
+          title: "How happy do you feel?",
+          description: "Choose a number from 1 to 10."
+        },
+        energy: {
+          step: 3,
+          title: "How energetic do you feel?",
+          description: "Choose a number from 1 to 10."
+        },
+        experience: {
+          step: 4,
+          title: "Would you like the full cabin experience?",
+          description: "You can keep every element, or choose what you would rather leave out."
+        },
+        features: {
+          step: 5,
+          title: "Which features should be deactivated?",
+          description: "Choose as many as you like. You can also use everything."
+        }
+      };
+
+      function go(nextScreen) {
+        history.push(screen);
+        screen = nextScreen;
+        render();
+      }
+
+      function back() {
+        const previous = history.pop();
+        if (previous) {
+          screen = previous;
+          render();
+        }
+      }
+
+      function continueFromExperience() {
+        if (answers.fullExperience) {
+          finish();
+        } else {
+          go("features");
+        }
+      }
+
+      function continueFromScale() {
+        if (screen === "happiness") {
+          answers.happiness >= 8 ? go("energy") : go("experience");
+        } else {
+          go("experience");
+        }
+      }
+
+      function getRecommendations() {
+        if (answers.mood === "stressed") {
+          return {
+            aroma: ["Lavender", "A calming scent often chosen for stress."],
+            light: ["Blue / soft green", "A softer palette to encourage calm."],
+            sound: ["Nature sounds", "Relaxing nature ambience for a calmer moment.", "NatureSounds.mp3"]
+          };
+        }
+        if (answers.mood === "sad") {
+          return {
+            aroma: ["Bergamot", "A bright, positive scent for a mood lift."],
+            light: ["Yellow", "A warm, positive glow."],
+            sound: ["Mood boosters — MoodBoost1", "A mood-boosting soundtrack.", "MoodBoost1.mp3"]
+          };
+        }
+        if (answers.mood === "tired") {
+          return {
+            aroma: ["Bergamot", "Often chosen to support alertness and positivity."],
+            light: ["Orange", "A warm, energising colour."],
+            sound: ["Energy — Chillhouse", "An upbeat Chillhouse soundtrack.", "aurec-chill-house-579115.mp3"]
+          };
+        }
+        if (answers.mood === "distracted") {
+          return {
+            aroma: ["Peppermint", "A crisp scent to support focus."],
+            light: ["Green", "A focus-friendly colour."],
+            sound: ["Binaural gamma wave", "A focus soundtrack; audio file not yet available."]
+          };
+        }
+        if (answers.energy >= 8) {
+          return {
+            aroma: ["Citrus", "A fresh choice to support energy."],
+            light: ["Orange", "A warm, energising colour."],
+            sound: ["Energy — Chillhouse", "An upbeat Chillhouse soundtrack.", "aurec-chill-house-579115.mp3"]
+          };
+        }
+        if (answers.happiness >= 8) {
+          return {
+            aroma: ["Bergamot", "A bright, positive scent."],
+            light: ["Yellow", "A warm, positive glow."],
+            sound: ["Mood boosters — MoodBoost1", "A mood-boosting soundtrack.", "MoodBoost1.mp3"]
+          };
+        }
+        return {
+          aroma: ["Lavender", "A gentle, calming scent when you are unsure."],
+          light: ["Blue / soft green", "A softer palette to encourage calm."],
+          sound: ["Nature sounds", "Relaxing nature ambience for a calmer moment.", "NatureSounds.mp3"]
+        };
+      }
+
+      function getSelections() {
+        const recommendations = getRecommendations();
+        const everything = answers.fullExperience || answers.deactivated.includes("everything");
+        return {
+          aroma: !everything && answers.deactivated.includes("aroma") ? "Deactivated" : recommendations.aroma[0],
+          light: !everything && answers.deactivated.includes("light") ? "Deactivated" : recommendations.light[0],
+          sound: !everything && answers.deactivated.includes("sound") ? "Deactivated" : recommendations.sound[0],
+          recommendations
+        };
+      }
+
+      function finish() {
+        const selected = getSelections();
+        console.log("Chosen aroma:", selected.aroma);
+        console.log("Chosen light:", selected.light);
+        console.log("Chosen sound:", selected.sound);
+        screen = "result";
+        render();
+      }
+
+      function resultCard(label, value, note, audioFile) {
+        const audio = audioFile ? `<audio controls preload="none" src="${audioFile}" aria-label="Preview ${label.toLowerCase()}"></audio>` : "";
+        return `
+          <article class="result">
+            <p class="result-label">${label}</p>
+            <p class="result-name">${value}</p>
+            <p class="result-note">${value === "Deactivated" ? "You chose to leave this out of your cabin experience." : note}</p>
+            ${value !== "Deactivated" ? audio : ""}
+          </article>`;
+      }
+
+      function renderResult() {
+        const selection = getSelections();
+        const { recommendations } = selection;
+        const experienceNote = answers.fullExperience || answers.deactivated.includes("everything")
+          ? "Your full cabin experience is ready."
+          : "Your preferences have been applied to the recommendations.";
+        app.innerHTML = `
+          <p class="eyebrow">Your cabin moment</p>
+          <h1>Your personal programme</h1>
+          <p class="description">${experienceNote} These are your recommended settings.</p>
+          <div class="results">
+            ${resultCard("Aroma", selection.aroma, recommendations.aroma[1])}
+            ${resultCard("Light", selection.light, recommendations.light[1])}
+            ${resultCard("Sound", selection.sound, recommendations.sound[1], recommendations.sound[2])}
+          </div>
+          <p class="privacy-note">Your choices are only displayed here and printed in the browser console. Nothing is sent or saved.</p>
+          <div class="actions">
+            <button class="button" type="button" data-action="back">← Back</button>
+            <button class="button primary" type="button" data-action="restart">Start again</button>
+          </div>`;
+      }
+
+      function render() {
+        if (screen === "result") {
+          renderResult();
+          return;
+        }
+
+        const config = screens[screen];
+        const stepCount = screen === "mood" ? 5 : 5;
+        let content = "";
+
+        if (screen === "mood") {
+          content = `<div class="choices">${moodChoices.map(choice => `
+            <button class="choice" type="button" data-mood="${choice.value}">
+              <span class="choice-icon" aria-hidden="true">${choice.icon}</span>
+              <span>${choice.label}</span>
+            </button>`).join("")}</div>`;
+        } else if (screen === "anxious") {
+          content = `<div class="choices">
+            <button class="choice" type="button" data-anxious="yes"><span class="choice-icon" aria-hidden="true">✓</span><span>Yes</span></button>
+            <button class="choice" type="button" data-anxious="no"><span class="choice-icon" aria-hidden="true">—</span><span>No</span></button>
+          </div>`;
+        } else if (screen === "happiness" || screen === "energy") {
+          content = `<div class="scale" role="group" aria-label="${config.title}">
+            ${Array.from({ length: 10 }, (_, index) => {
+              const value = index + 1;
+              const answer = screen === "happiness" ? answers.happiness : answers.energy;
+              return `<button type="button" class="${answer === value ? "selected" : ""}" data-rating="${value}" aria-pressed="${answer === value}">${value}</button>`;
+            }).join("")}
+          </div>
+          <div class="scale-labels"><span>Not at all</span><span>Very much</span></div>`;
+        } else if (screen === "experience") {
+          content = `<div class="choices">
+            <button class="choice" type="button" data-experience="yes"><span class="choice-icon" aria-hidden="true">✦</span><span>Yes, the full experience</span></button>
+            <button class="choice" type="button" data-experience="no"><span class="choice-icon" aria-hidden="true">☼</span><span>No, let me choose</span></button>
+          </div>`;
+        } else if (screen === "features") {
+          const features = [
+            { value: "light", label: "No lights" },
+            { value: "aroma", label: "No aromas" },
+            { value: "sound", label: "No music" },
+            { value: "everything", label: "Use everything" }
+          ];
+          content = `<div class="check-list">${features.map(feature => `
+            <label class="check-choice">
+              <input type="checkbox" name="feature" value="${feature.value}" ${answers.deactivated.includes(feature.value) ? "checked" : ""}>
+              <span>${feature.label}</span>
+            </label>`).join("")}</div>`;
+        }
+
+        app.innerHTML = `
+          <p class="eyebrow">A moment for you</p>
+          <h1>${config.title}</h1>
+          <p class="description">${config.description}</p>
+          <div class="progress-area" aria-label="Question ${config.step} of ${stepCount}">
+            <div class="progress-copy"><span>Your check-in</span><span>${config.step} of ${stepCount}</span></div>
+            <div class="progress-track"><div class="progress-value" style="width:${(config.step / stepCount) * 100}%"></div></div>
+          </div>
+          ${content}
+          <div class="actions">
+            <button class="button" type="button" data-action="back" ${history.length ? "" : "hidden"}>← Back</button>
+            <span></span>
+            ${screen === "happiness" || screen === "energy" ? `<button class="button primary" type="button" data-action="continue" ${((screen === "happiness" && answers.happiness === null) || (screen === "energy" && answers.energy === null)) ? "disabled" : ""}>Continue →</button>` : ""}
+            ${screen === "features" ? `<button class="button primary" type="button" data-action="finish">See my programme →</button>` : ""}
+          </div>`;
+      }
+
+      app.addEventListener("click", event => {
+        const button = event.target.closest("button");
+        if (!button) return;
+
+        if (button.dataset.action === "back") {
+          back();
+        } else if (button.dataset.action === "continue") {
+          continueFromScale();
+        } else if (button.dataset.action === "finish") {
+          finish();
+        } else if (button.dataset.action === "restart") {
+          Object.assign(answers, { mood: null, anxious: null, happiness: null, energy: null, fullExperience: null, deactivated: [] });
+          history.length = 0;
+          screen = "mood";
+          render();
+        } else if (button.dataset.mood) {
+          answers.mood = button.dataset.mood;
+          if (answers.mood === "stressed") go("anxious");
+          else if (answers.mood === "unknown") go("happiness");
+          else go("experience");
+        } else if (button.dataset.anxious) {
+          answers.anxious = button.dataset.anxious;
+          go("experience");
+        } else if (button.dataset.experience) {
+          answers.fullExperience = button.dataset.experience === "yes";
+          if (answers.fullExperience) finish();
+          else go("features");
+        } else if (button.dataset.rating) {
+          const rating = Number(button.dataset.rating);
+          if (screen === "happiness") answers.happiness = rating;
+          else answers.energy = rating;
+          render();
+        }
+      });
+
+      app.addEventListener("change", event => {
+        if (event.target.name !== "feature") return;
+        const selected = event.target.value;
+        if (selected === "everything" && event.target.checked) {
+          answers.deactivated = ["everything"];
+        } else if (selected === "everything") {
+          answers.deactivated = [];
+        } else {
+          answers.deactivated = answers.deactivated.filter(value => value !== "everything");
+          if (event.target.checked) answers.deactivated.push(selected);
+          else answers.deactivated = answers.deactivated.filter(value => value !== selected);
+        }
+        render();
+      });
+
+      render();
+    </script>
+  </body>
+</html>
