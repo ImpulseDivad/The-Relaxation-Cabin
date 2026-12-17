@@ -123,14 +123,12 @@
 
       .choice {
         text-align: left;
-        transition: border-color .18s ease, background .18s ease, transform .18s ease;
       }
 
-      .choice:hover, .choice:focus-visible {
+      .choice:focus-visible {
         border-color: rgba(215, 237, 189, .8);
         background: rgba(215, 237, 189, .1);
         outline: none;
-        transform: translateY(-1px);
       }
 
       .scale {
@@ -148,7 +146,7 @@
         cursor: pointer;
       }
 
-      .scale button:hover, .scale button:focus-visible, .scale button.selected {
+      .scale button:focus-visible, .scale button.selected {
         border-color: var(--accent);
         outline: none;
         color: #17251f;
@@ -194,14 +192,11 @@
         border: 1px solid rgba(255, 255, 255, .3);
         background: transparent;
         cursor: pointer;
-        transition: background .18s ease, transform .18s ease;
       }
 
-      .button:hover { background: rgba(255, 255, 255, .1); }
       .button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
       .button.primary { border-color: var(--accent); color: #17251f; background: var(--accent); }
-      .button.primary:hover { background: #e6f4d5; }
-      .button:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+      .button:disabled { opacity: .45; cursor: not-allowed; }
       .button[hidden] { display: none; }
 
       .results {

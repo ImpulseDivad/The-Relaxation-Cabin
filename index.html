@@ -45,12 +45,12 @@
         mood: {
           step: 1,
           title: "What describes your mood the best?",
-          description: "Choose the feeling that comes closest."
+          description: "Choose the feeling that fits best."
         },
         anxious: {
           step: 2,
           title: "Are you feeling anxious about what's coming up?",
-          description: "This helps us shape a moment that feels right for you."
+          description: "This helps deciding the perfect treatment for you."
         },
         happiness: {
           step: 2,
@@ -65,7 +65,7 @@
         experience: {
           step: 4,
           title: "Would you like the full cabin experience?",
-          description: "You can keep every element, or choose what you would rather leave out."
+          description: "You can keep every element, or edit your preferences in the next step."
         },
         features: {
           step: 5,
@@ -101,7 +101,9 @@
           return {
             aroma: ["Lavender", "For stress and winding down."],
             light: ["Blue / soft green", "Cool, soft colours."],
-            sound: ["Nature sounds", "For a calmer moment."]
+            sound: answers.anxious === "yes"
+              ? ["Brown noise", "For a calmer moment."]
+              : ["Nature sounds", "For a calmer moment."]
           };
         }
         if (answers.mood === "sad") {
@@ -193,7 +195,6 @@
             ${resultCard("Light", selection.light, selection.recommendations.light[1])}
             ${resultCard("Sound", selection.sound, selection.recommendations.sound[1])}
           </div>
-          <p class="privacy-note">Your choices are only displayed here and printed in the browser console. Nothing is sent or saved.</p>
           <div class="actions">
             <button class="button" type="button" data-action="back">← Back</button>
             <button class="button primary" type="button" data-action="start">Start programme</button>
@@ -204,7 +205,7 @@
         const selection = getSelections();
         app.innerHTML = `
           <h1>Enjoy your programme</h1>
-          <p class="description">Your cabin is ready. Take a moment for yourself.</p>
+          <p class="description">Your cabin is ready.</p>
           <div class="results">
             ${resultCard("Aroma", selection.aroma, selection.recommendations.aroma[1])}
             ${resultCard("Light", selection.light, selection.recommendations.light[1])}
